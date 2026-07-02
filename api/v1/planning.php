@@ -20,24 +20,23 @@ if (!preg_match("/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$/", $debu
 }
 
 try {
-    // --- 2. Requête Préparée sur la Vue ---
+    // --- 2. Requête préparée sur la table actuelle du planning ---
     $sql = "SELECT 
-                salle, 
-                jour, 
-                DATE_FORMAT(date_complete, '%Y-%m-%d') as date,
-                cours, 
-                horaire,
-                filiere
-            FROM vue_emploi_temps_general_v2
-            WHERE filiere = :filiere 
-              AND date_complete BETWEEN :debut AND :fin
-            ORDER BY salle ASC, date_complete ASC, horaire ASC";
+                s.nom AS salle,
+                e.jour,
+                NULL AS date,
+                CONCAT(e.code_matiere, ' - ', e.enseignant) AS cours,
+                CONCAT(TIME_FORMAT(e.heure_debut, '%Hh%i'), ' - ', TIME_FORMAT(e.heure_fin, '%Hh%i')) AS horaire,
+                e.filiere
+            FROM emploi_temps_v2 e
+            JOIN salle s ON e.id_salle = s.id_salle
+            WHERE e.filiere = :filiere
+              AND e.annule = 0
+            ORDER BY s.nom ASC, e.jour ASC, e.heure_debut ASC";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
         'filiere' => $filiere,
-        'debut'   => $debut,
-        'fin'     => $fin
     ]);
     
     $data = $stmt->fetchAll();

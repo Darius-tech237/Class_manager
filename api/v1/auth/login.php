@@ -1,5 +1,5 @@
 <?php
-require_once '../../config.php'; // Contient PDO + JWT_SECRET + vendor/autoload.php
+require_once __DIR__ . '/../../../config.php'; // Contient PDO + JWT_SECRET + vendor/autoload.php
 
 if ($_SERVER['REQUEST_METHOD']!== 'POST') {
     http_response_code(405);
@@ -21,10 +21,13 @@ try {
     // 1. Chercher user par email OU matricule ET actif = 1
     $sql = "SELECT id_user, nom, prenom, email, matricule, id_role, password_hash
             FROM utilisateur
-            WHERE (email = :login OR matricule = :login) AND actif = 1
+            WHERE (email = :login_email OR matricule = :login_matricule) AND actif = 1
             LIMIT 1";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute(['login' => $login]);
+    $stmt->execute([
+        'login_email' => $login,
+        'login_matricule' => $login,
+    ]);
     $user = $stmt->fetch();
 
     // 2. Vérif mot de passe
@@ -52,10 +55,11 @@ try {
             'expires_in' => JWT_EXPIRATION,
             'user' => [
                 'id_user' => (int)$user["id_user"],
-                'nom' =>$user['prenom'],
-                'prenom' =>$user['prenom'],
-                'role_id' =>(int)$user['id_role'],
-                'email' =>$user['email']
+                'nom' => $user['nom'],
+                'prenom' => $user['prenom'],
+                'role_id' => (int)$user['id_role'],
+                'role' => ROLES[(int)$user['id_role']] ?? null,
+                'email' => $user['email']
             ]
         ]
     ], JSON_UNESCAPED_UNICODE);

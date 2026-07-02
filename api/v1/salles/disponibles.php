@@ -1,7 +1,7 @@
 <?php
 // CLASS_MANAGER/api/v1/salles/disponibles.php
 require_once __DIR__. '/../../../config.php'; // $pdo
-//require_once __DIR__. '/../middleware.php';
+require_once __DIR__. '/../middleware.php';
 
 if ($_SERVER['REQUEST_METHOD']!== 'GET') { http_response_code(405); exit(); }
 
@@ -100,7 +100,7 @@ try {
         WHERE r.id_salle = s.id_salle 
             AND r.jour = :jour 
             AND r.annee_academique = :annee
-            AND r.statut = 'confirmer'
+            AND r.statut = 'confirmée'
             AND :now BETWEEN r.heure_debut AND r.heure_fin
         )
     ORDER BY s.campus, s.nom;

@@ -69,6 +69,7 @@
             campus ENUM('A', 'B', 'C') NOT NULL,
             type ENUM('Amphi', 'Labo', 'Salle etude', 'Salle reunion') NOT NULL,
             actif BOOLEAN DEFAULT TRUE,
+            necessiteValidation BOOLEAN DEFAULT FALSE,
             INDEX idx_type_capacite (type, capacite)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -76,18 +77,19 @@
         CREATE TABLE emploi_temps_v2 (
             id_emploi INT AUTO_INCREMENT PRIMARY KEY,
             id_salle INT NOT NULL,
+            code_matiere VARCHAR(50) NOT NULL,
             enseignant VARCHAR(40) NOT NULL,
+            filiere VARCHAR(100) NOT NULL,
             jour ENUM('Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi') NOT NULL,
             heure_debut TIME NOT NULL,
             heure_fin TIME NOT NULL,
-            semestre ENUM( '1', '2') DEFAULT 1 NOT NULL,
+            semestre ENUM('1', '2') DEFAULT '1' NOT NULL,
             annee_academique CHAR(9) DEFAULT '2026-2027' NOT NULL,
+            annule BOOLEAN DEFAULT FALSE,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            -- contrainte: fin > debut
             CONSTRAINT chk_heures CHECK (heure_fin > heure_debut),
             INDEX idx_salle_jour(id_salle, jour, heure_debut),
             INDEX idx_prof_jour(enseignant, jour, heure_debut),
-            
             FOREIGN KEY (id_salle) REFERENCES salle(id_salle) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -99,7 +101,8 @@
             jour ENUM('Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi') NOT NULL,
             heure_debut TIME NOT NULL,
             heure_fin TIME NOT NULL,
-            semestre ENUM( '1', '2') DEFAULT 1 NOT NULL,
+            semestre ENUM('1', '2') DEFAULT '1' NOT NULL,
+            annee_academique CHAR(9) DEFAULT '2026-2027' NOT NULL,
             motif ENUM('cours_hors_prog', 'TD_hors_prog', 'etude_groupe', 'CC', 'autre') NOT NULL,
             statut ENUM('confirmée', 'annulée', 'terminée', 'no_show') DEFAULT 'confirmée',
             date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -108,8 +111,7 @@
             FOREIGN KEY (id_salle) REFERENCES salle(id_salle) ON DELETE RESTRICT,
             CHECK (heure_fin > heure_debut),
             INDEX idx_salle_jour_debut (id_salle, jour, heure_debut),
-            INDEX idx_user_jour (id_user, jour),
-            UNIQUE KEY uk_salle_jour_creneau (id_salle, jour, heure_debut, statut)
+            INDEX idx_user_jour (id_user, jour)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
         -- 7. TABLE SIGNALEMENT : Pour libérer salle si cours finit tôt
@@ -117,14 +119,13 @@
             id_signal INT PRIMARY KEY AUTO_INCREMENT,
             id_user INT NOT NULL,
             id_salle INT NOT NULL,
-            id_emploi INT NOT
+            id_emploi INT NOT NULL,
             message TEXT,
             date_signal DATETIME DEFAULT CURRENT_TIMESTAMP,
             statut_signal ENUM('traité', 'rejeté') DEFAULT 'traité',
             FOREIGN KEY (id_user) REFERENCES utilisateur(id_user) ON DELETE CASCADE,
             FOREIGN KEY (id_salle) REFERENCES salle(id_salle) ON DELETE CASCADE,
-            FOREIGN KEY (id_emploi) REFERENCES emploi_temps_v2(id_emploi) ON DELETE RESTRICT,
-            INDEX idx_salle_jour (id_salle, date_jour)
+            FOREIGN KEY (id_emploi) REFERENCES emploi_temps_v2(id_emploi) ON DELETE RESTRICT
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         
         -- ============================================
@@ -149,23 +150,22 @@
 
         -- Vue salles libres sur un créneau donné
         CREATE VIEW vue_salles_operationnel AS
-        SELECT s.id_salle, s.nom, s.capacite, s.batiment, s.type
+        SELECT s.id_salle, s.nom, s.capacite, s.type
         FROM salle s WHERE s.actif = TRUE;
 
         -- Vue emploi de temps générale
         CREATE OR REPLACE VIEW vue_emploi_temps_general AS
         SELECT 
-            s.nom AS salle,                                   -- Nom de la salle
-            DATE_FORMAT(e.date_jour, '%W') AS jour,                     -- Le jour du cours
-            e.date_jour AS date_complete,                              -- Le jour du cours
-            CONCAT(e.code_matiere, ' - ', e.enseignant) AS cours, -- Ex: MAT201 - Dr. Nkou
-            e.filiere AS filiere,                             -- Ex: GI L2
-            CONCAT(TIME_FORMAT(c.heure_debut, '%Hh%i'), ' - ', TIME_FORMAT(c.heure_fin, '%Hh%i')) AS horaire -- Ex: 08h00 - 09h00
-        FROM emploi_temps e
-        JOIN salle s ON e.id_salle = s.id_salle               -- On récupère le nom de la salle
-        JOIN creneau c ON e.id_creneau = c.id_creneau         -- On récupère les heures
-        WHERE e.annule = 0                                    -- On n’affiche pas les cours annulés
-        ORDER BY s.nom ASC, e.date_jour ASC, c.heure_debut ASC; -- Tri: Salle > Jour > Heure
+            s.nom AS salle,
+            e.jour AS jour,
+            DATE_FORMAT(CONCAT('2026-01-01'), '%Y-%m-%d') AS date_complete,
+            CONCAT(e.code_matiere, ' - ', e.enseignant) AS cours,
+            e.filiere AS filiere,
+            CONCAT(TIME_FORMAT(e.heure_debut, '%Hh%i'), ' - ', TIME_FORMAT(e.heure_fin, '%Hh%i')) AS horaire
+        FROM emploi_temps_v2 e
+        JOIN salle s ON e.id_salle = s.id_salle
+        WHERE e.annule = 0
+        ORDER BY s.nom ASC, e.jour ASC, e.heure_debut ASC;
 
     ";
     // script  de création de la base de donnée entière
