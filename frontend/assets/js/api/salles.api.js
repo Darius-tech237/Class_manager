@@ -8,6 +8,12 @@ export async function getDisponibles(jour, heure) {
   return request(`salles/disponibles.php${qs ? `?${qs}` : ''}`);
 }
 
+export async function getSalles() {
+  return request('salles/index.php', {
+    auth: true,
+  });
+}
+
 export async function createSalle(data) {
   return request('salles/create.php', {
     method: 'POST',

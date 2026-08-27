@@ -80,7 +80,7 @@ try {
             WHERE r.id_salle = s.id_salle 
                 AND r.jour = :jour 
                 AND r.annee_academique = :annee
-                AND r.statut = 'confirmer'
+                AND r.statut = 'confirmée'
                 AND r.heure_debut > :now
         ) AS prochaine_reservation_a
     FROM salle s
@@ -115,12 +115,12 @@ try {
     $stmt->execute();
 
     $salles = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    // pour veillez à ce que ce sois l'occupation la plus recente qui soit stocké dans type occupation
-    foreach($salles as $salle){
+    // Traiter chaque salle pour déterminer l'occupation la plus proche
+    foreach($salles as &$salle){
         if($salle['prochain_cours_a']){
-            $debut_cour = strtotime( (strlen($salle['prochain_cours_a']) == 5)? $salle['prochain_cours_a'] . ':00' : $salle['prochain_cours_a']);
+            $debut_cour = strtotime((strlen($salle['prochain_cours_a']) == 5) ? $salle['prochain_cours_a'] . ':00' : $salle['prochain_cours_a']);
             if($salle['prochaine_reservation_a']){
-                $debut_reservation = strtotime( (strlen($salle['prochaine_reservation_a']) == 5)? $salle['prochaine_reservation_a'] . ':00' : $salle['prochaine_reservation_a']);
+                $debut_reservation = strtotime((strlen($salle['prochaine_reservation_a']) == 5) ? $salle['prochaine_reservation_a'] . ':00' : $salle['prochaine_reservation_a']);
                 if($debut_cour > $debut_reservation){
                     $salle['prochain_cours_a'] = $salle['prochaine_reservation_a'];
                     $salle['type_occupation'] = "Réservation";
@@ -132,8 +132,8 @@ try {
                 $salle['type_occupation'] = "Réservation";
             }
         }
-        
     }
+    unset($salle);
 
     echo json_encode([
         'status' => 'success', 

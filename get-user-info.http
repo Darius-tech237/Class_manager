@@ -1,0 +1,10 @@
+# Requête HTTP pour récupérer les informations de l'utilisateur à partir d'un token
+
+### Get current user
+GET http://localhost/test/Class_manager/api/v1/auth/me.php
+Accept: application/json
+Authorization: Bearer cd3c2d396d4726ff09e6a5ea9b2f8acf860fa49e8a61a6a0968c1949b9b5e356
+
+### LOGIN
+POST http://campushost:8081/api/v1/auth/login.php
+body: '{"login":"CM-UDS-25SCI0378","password":"goriuson"}'

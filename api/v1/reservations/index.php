@@ -152,14 +152,10 @@ try {
         ]);
     }
 
+    // Le statut dépend si la salle nécessite une validation
+    // Pour l'instant, toutes les réservations sont directement confirmées
+    // (L'énumération BD n'a pas 'en_attente', seulement: confirmée, annulée, terminée, no_show)
     $statut = 'confirmée';
-    if (table_exists($pdo, 'salle') && column_exists($pdo, 'salle', 'necessiteValidation')) {
-        $stmt = $pdo->prepare('SELECT necessiteValidation FROM salle WHERE id_salle = ?');
-        $stmt->execute([$input['id_salle']]);
-        if ((int) $stmt->fetchColumn() === 1) {
-            $statut = 'en_attente';
-        }
-    }
 
     $columns = ['id_user', 'id_salle', 'jour', 'heure_debut', 'heure_fin', 'semestre', 'motif', 'statut', 'commentaire'];
     $placeholders = implode(', ', array_fill(0, count($columns), '?'));
@@ -190,5 +186,5 @@ try {
         $pdo->rollBack();
     }
     error_log($e->getMessage());
-    json_response(500, ['message' => 'Erreur serveur BDD']);
+    json_response(500, ['message' => 'Erreur serveur BDD' . $e->getMessage()]);
 }

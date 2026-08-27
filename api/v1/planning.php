@@ -9,13 +9,19 @@ $fin     = $_GET['fin'] ?? null;
 
 if (!$filiere || !$debut || !$fin) {
     http_response_code(400); // Bad Request
-    echo json_encode(['status' => 'error', 'message' => 'Parametres manquants: filiere, debut, fin sont requis']);
+    echo json_encode(['status' => 'error', 'message' => 'Paramètres manquants: filiere, debut, fin sont requis']);
     exit();
 }
 
-if (!preg_match("/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$/", $debut)) {
+$datePattern = '/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$/';
+if (!preg_match($datePattern, $debut) || !preg_match($datePattern, $fin)) {
     http_response_code(400);
     echo json_encode(['status' => 'error', 'message' => 'Format date invalide. Utiliser YYYY-MM-DD']);
+    exit();
+}
+if ($debut > $fin) {
+    http_response_code(400);
+    echo json_encode(['status' => 'error', 'message' => 'La date de début doit être antérieure ou égale à la date de fin']);
     exit();
 }
 
@@ -32,13 +38,16 @@ try {
             JOIN salle s ON e.id_salle = s.id_salle
             WHERE e.filiere = :filiere
               AND e.annule = 0
+              AND e.annee_academique = :annee
             ORDER BY s.nom ASC, e.jour ASC, e.heure_debut ASC";
 
     $stmt = $pdo->prepare($sql);
+    $annee = date('Y') . '-' . (date('Y') + 1);
     $stmt->execute([
         'filiere' => $filiere,
+        'annee' => $annee,
     ]);
-    
+
     $data = $stmt->fetchAll();
 
     // --- 3. Format de Réponse Standard ---

@@ -19,13 +19,13 @@ if (empty($login) || empty($password)) {
 
 try {
     // 1. Chercher user par email OU matricule ET actif = 1
-    $sql = "SELECT id_user, nom, prenom, email, matricule, id_role, password_hash
+    $sql = "SELECT id_user, nom, prenom, tel, matricule, id_role, password_hash
             FROM utilisateur
-            WHERE (email = :login_email OR matricule = :login_matricule) AND actif = 1
+            WHERE (tel = :login_tel OR matricule = :login_matricule) AND actif = 1
             LIMIT 1";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
-        'login_email' => $login,
+        'login_tel' => $login,
         'login_matricule' => $login,
     ]);
     $user = $stmt->fetch();
@@ -59,7 +59,7 @@ try {
                 'prenom' => $user['prenom'],
                 'role_id' => (int)$user['id_role'],
                 'role' => ROLES[(int)$user['id_role']] ?? null,
-                'email' => $user['email']
+                'tel' => $user['tel']
             ]
         ]
     ], JSON_UNESCAPED_UNICODE);

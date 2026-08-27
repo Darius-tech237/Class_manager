@@ -1,72 +1,73 @@
 <?php
-    require_once __DIR__ . "/../../../config.php";
-    require_once __DIR__ . "/../middleware.php";
+require_once __DIR__ . "/../../../config.php";
+require_once __DIR__ . "/../middleware.php";
 
-    requireAuth([1]);
+requireAuth([1]);
 
-    if($_SERVER["REQUEST_METHOD"] != "POST"){
-        json_error(405, "method invalide, la bonne méthode est 'POST'");
-        exit();
-    }
-    try {
-        //donnée de la salle à inserer
-        $snom = strtoupper($_POST["nom"]) ?? null;
-        $scapacite = (int)$_POST["capacite"] ?? null;
-        $campus = strtoupper($_POST["campus"]) ?? null;
-        $type = $_POST["type"] ?? null;
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    json_error(405, "Méthode invalide, la bonne méthode est POST");
+}
 
-        //validation des données
-        if($snom or $scapacite or $campus or $type){
-            if(!$snom){
-                json_error(400, "Donnez le nom de la salle");
-                exit();
-            }
-            if(!$scapacite){
-                json_error(400, "Capacité invalide ou absente");
-                exit();
-            }
-            if(!$campus || !in_array($campus, ['A', 'B', 'C'])){
-                json_error(400, "Campus invalide");
-                exit();
-            }
-            if(!$type){
-                json_error(400, "type invalide");
-                exit();
-            }
-        }
+$nom = isset($_POST['nom']) ? trim($_POST['nom']) : '';
+$capacite = isset($_POST['capacite']) ? (int) $_POST['capacite'] : 0;
+$campus = isset($_POST['campus']) ? trim($_POST['campus']) : '';
+$type = isset($_POST['type']) ? trim($_POST['type']) : '';
 
-        // vérification préalable de l'existence de la salle
-        $sql = "SELECT * FROM salle WHERE nom = :nom";
-        $requete = $pdo->prepare($sql);
-        $requete->execute([":nom" => $snom]);
-        $salle = $requete->fetchAll();
-        if(!$salle){
-            $sql = "UPDATE salle SET `capacite` = :capacite,
-                campus = :campus, `type` = :stype
-                WHERE nom = :nom;";
-            $requete = $pdo->prepare($sql);
-            $reponse = $requete->execute([':capacite' => $scapacite, ':campus' => $campus,
-                ':stype' => $type, ':nom' => $snom]);
-            
-        } else {
-            $sql = "INSERT INTO salle(capacite, campus, type, nom) 
-                VALUE (:capacite, :campus, :stype, :nom;)";
-            $requete = $pdo->prepare($sql);
-            $reponse = $requete->execute([':capacite' => $scapacite, ':campus' => $campus,
-                ':stype' => $type, ':nom' => $snom]);
-        }
+if ($nom === '') {
+    json_error(400, "Donnez le nom de la salle");
+}
+if ($capacite <= 0) {
+    json_error(400, "Capacité invalide ou absente");
+}
+if (!in_array(strtoupper($campus), ['A', 'B', 'C'], true)) {
+    json_error(400, "Campus invalide");
+}
+if ($type === '') {
+    json_error(400, "Type invalide");
+}
 
-        if(!$reponse){
-            json_error(500, "Echec de l'insertion de la salle");
-        }
+try {
+    $nom = strtoupper($nom);
+    $campus = strtoupper($campus);
 
-        echo json_encode([
-            'statut' => 'success',
-            "message" => "salle $snom inséré avec success",
+    $sql = "SELECT id_salle FROM salle WHERE nom = :nom LIMIT 1";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':nom' => $nom]);
+    $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($existing) {
+        $sql = "UPDATE salle SET capacite = :capacite, campus = :campus, `type` = :type WHERE id_salle = :id_salle";
+        $stmt = $pdo->prepare($sql);
+        $success = $stmt->execute([
+            ':capacite' => $capacite,
+            ':campus' => $campus,
+            ':type' => $type,
+            ':id_salle' => $existing['id_salle'],
         ]);
-    } catch (Exception $e) {
-        http_response_code(500);
-        echo json_encode(['status' => 'error', 'message' => 'Erreur serveur']);
+        $message = "Salle mise à jour avec succès";
+    } else {
+        $sql = "INSERT INTO salle (nom, capacite, campus, `type`) VALUES (:nom, :capacite, :campus, :type)";
+        $stmt = $pdo->prepare($sql);
+        $success = $stmt->execute([
+            ':nom' => $nom,
+            ':capacite' => $capacite,
+            ':campus' => $campus,
+            ':type' => $type,
+        ]);
+        $message = "Salle créée avec succès";
     }
-        
+
+    if (!$success) {
+        json_error(500, "Échec de l'enregistrement de la salle");
+    }
+
+    echo json_encode([
+        'status' => 'success',
+        'message' => $message,
+    ], JSON_UNESCAPED_UNICODE);
+} catch (Exception $e) {
+    error_log($e->getMessage());
+    http_response_code(500);
+    echo json_encode(['status' => 'error', 'message' => 'Erreur serveur']);
+}
 ?>

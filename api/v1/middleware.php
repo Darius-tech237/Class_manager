@@ -7,30 +7,40 @@ require_once __DIR__. '/../../config.php';
  * @return array $user Infos de l'user connecté
  */
 function requireAuth($rolesAutorises = []) {
-    $headers = getallheaders();
-    $authHeader = $headers['Authorization']?? '';
+    $authHeader = '';
+    if (function_exists('getallheaders')) {
+        $headers = getallheaders();
+        $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+    }
+    if (!$authHeader) {
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    }
 
-    if (!preg_match('/Bearer\s(\S+)/', $authHeader, $matches)) {
+    if (!preg_match('/Bearer\s(\S+)/i', trim($authHeader), $matches)) {
         http_response_code(401);
-        echo json_encode(['status' => 'error', 'message' => 'Token manquant. Format: Bearer XXX']);
+        echo json_encode(['status' => 'error', 'message' => 'Token absent. Format: Bearer XXX']);
         exit();
     }
     $token = $matches[1];
 
     global $pdo;
-    // 1. Vérif BDD: token existe + pas expiré + compte actif
-    $stmt = $pdo->prepare("
-        SELECT id_user, nom, prenom, email, id_role
+    // 1. Vérif BDD: token existe et compte actif
+    $stmt = $pdo->prepare("SELECT id_user, nom, prenom, tel, id_role, token_expires_at
         FROM utilisateur
-        WHERE api_token =? AND token_expires_at > NOW() AND actif = 1
-        LIMIT 1
-    ");
+        WHERE api_token = ? AND actif = 1
+        LIMIT 1");
     $stmt->execute([$token]);
     $user = $stmt->fetch();
 
     if (!$user) {
-        http_response_code(401); // Unauthorized
-        echo json_encode(['status' => 'error', 'message' => 'Token invalide, expire ou compte inactif']);
+        http_response_code(401);
+        echo json_encode(['status' => 'error', 'message' => 'Token invalide ou compte inactif']);
+        exit();
+    }
+
+    if (empty($user['token_expires_at']) || $user['token_expires_at'] <= date('Y-m-d H:i:s')) {
+        http_response_code(401);
+        echo json_encode(['status' => 'error', 'message' => 'Token expiré']);
         exit();
     }
 
@@ -53,6 +63,15 @@ function revokeToken($user_id) {
     $stmt = $pdo->prepare("UPDATE utilisateur SET api_token = NULL, token_expires_at = NULL WHERE id_user =?");
     $stmt->execute([$user_id]);
 }
+
+function expireToken(){
+    $now = date("Y-m-d H:i:s");
+    global $pdo;
+    $stmt = $pdo->prepare("UPDATE utilisateur SET api_token = NULL, token_expires_at = NULL WHERE token_expires_at <= ?");
+    $stmt->execute([$now]);
+}
+
+expireToken();
 
 /**
  * encodage rapide des erreur et du message en JSON

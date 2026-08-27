@@ -17,16 +17,16 @@ if (!is_array($input)) {
     $input = $_POST;
 }
 
-$required = ['nom', 'prenom', 'matricule', 'email', 'password'];
+$required = ['nom', 'prenom', 'matricule', 'telephone', 'password'];
 foreach ($required as $field) {
     if (!isset($input[$field]) || trim((string) $input[$field]) === '') {
         json_response(400, ['status' => 'error', 'message' => "Le champ $field est requis"]);
     }
 }
-
-if (!filter_var($input['email'], FILTER_VALIDATE_EMAIL)) {
-    json_response(400, ['status' => 'error', 'message' => 'Adresse email invalide']);
-}
+//NOTE: si r'ajout de l'onglet emali
+// if (!filter_var($input['email'], FILTER_VALIDATE_EMAIL)) {
+//     json_response(400, ['status' => 'error', 'message' => 'Adresse email invalide']);
+// }
 
 if (strlen((string) $input['password']) < 8) {
     json_response(400, ['status' => 'error', 'message' => 'Mot de passe trop court']);
@@ -35,17 +35,17 @@ if (strlen((string) $input['password']) < 8) {
 $password_hash = password_hash((string) $input['password'], PASSWORD_BCRYPT);
 
 try {
-    $stmt = $pdo->prepare('SELECT id_user FROM utilisateur WHERE email = ? OR matricule = ? LIMIT 1');
-    $stmt->execute([(string) $input['email'], (string) $input['matricule']]);
+    $stmt = $pdo->prepare('SELECT id_user FROM utilisateur WHERE tel = ? OR matricule = ? LIMIT 1');
+    $stmt->execute([(string) $input['telephone'], (string) $input['matricule']]);
     if ($stmt->fetch()) {
-        json_response(409, ['status' => 'error', 'message' => 'Email ou matricule déjà utilisé']);
+        json_response(409, ['status' => 'error', 'message' => 'Numéro de téléphone ou matricule déjà utilisé']);
     }
 
-    $stmt = $pdo->prepare('INSERT INTO utilisateur (nom, prenom, email, password_hash, matricule, id_role) VALUES (?, ?, ?, ?, ?, ?)');
+    $stmt = $pdo->prepare('INSERT INTO utilisateur (nom, prenom, tel, password_hash, matricule, id_role) VALUES (?, ?, ?, ?, ?, ?)');
     $stmt->execute([
         trim((string) $input['nom']),
         trim((string) $input['prenom']),
-        trim((string) $input['email']),
+        trim((string) $input['telephone']),
         $password_hash,
         trim((string) $input['matricule']),
         4
@@ -67,7 +67,7 @@ try {
             'id_user' => $userId,
             'nom' => trim((string) $input['nom']),
             'prenom' => trim((string) $input['prenom']),
-            'email' => trim((string) $input['email']),
+            'tel' => trim((string) $input['telephone']),
             'matricule' => trim((string) $input['matricule']),
             'role_id' => 4,
             'role' => ROLES[4]

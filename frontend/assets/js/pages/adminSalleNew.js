@@ -1,8 +1,8 @@
 import { t } from '../i18n/index.js';
-import { createSalle } from '../api/salles.api.js';
+import { createSalle, getSalles } from '../api/salles.api.js';
 import { CAMPUS, ROOM_TYPES } from '../utils/dates.js';
 import { validateRequired } from '../utils/validators.js';
-import { setButtonLoading } from '../ui/loader.js';
+import { loadingHtml, setButtonLoading } from '../ui/loader.js';
 import { clearFieldErrors, clearFormError, showFormError, showFieldError } from '../ui/formHelpers.js';
 import { toastSuccess, toastError } from '../ui/toast.js';
 import { ApiError } from '../api/client.js';
@@ -13,7 +13,7 @@ export async function render(container) {
       <h1 data-i18n="admin.salleTitle">${t('admin.salleTitle')}</h1>
       <p class="page-subtitle" data-i18n="admin.salleSubtitle">${t('admin.salleSubtitle')}</p>
     </div>
-    <div class="alert alert-info" data-i18n="admin.wip">${t('admin.wip')}</div>
+    <div id="admin-salles-list">${loadingHtml()}</div>
     <div class="card" style="max-width:480px">
       <form id="salle-form" novalidate>
         <div class="form-group">
@@ -40,6 +40,56 @@ export async function render(container) {
       </form>
     </div>
   `;
+
+  const listContainer = container.querySelector('#admin-salles-list');
+  async function loadSalles() {
+    listContainer.innerHTML = loadingHtml();
+    try {
+      const res = await getSalles();
+      if (!res.data || !res.data.length) {
+        listContainer.innerHTML = `<div class="alert alert-info">${t('salles.empty')}</div>`;
+        return;
+      }
+      listContainer.innerHTML = `
+        <div class="card" style="margin-bottom:1.5rem">
+          <div class="card-header"><strong>${t('admin.salleListTitle') || 'Liste des salles'}</strong></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${t('admin.salleId') || 'ID'}</th>
+                  <th>${t('admin.nom') || 'Nom'}</th>
+                  <th>${t('admin.capacite') || 'Capacité'}</th>
+                  <th>${t('admin.campus') || 'Campus'}</th>
+                  <th>${t('admin.type') || 'Type'}</th>
+                  <th>${t('admin.actif') || 'Actif'}</th>
+                  <th>${t('admin.needsValidation') || 'Validation'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${res.data.map((s) => `
+                  <tr>
+                    <td>${escapeHtml(s.id_salle)}</td>
+                    <td>${escapeHtml(s.nom)}</td>
+                    <td>${escapeHtml(s.capacite)}</td>
+                    <td>${escapeHtml(s.campus)}</td>
+                    <td>${escapeHtml(s.type)}</td>
+                    <td>${s.actif ? '✓' : '✕'}</td>
+                    <td>${s.necessiteValidation ? '✓' : '✕'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : t('common.error');
+      listContainer.innerHTML = `<div class="alert alert-danger">${escapeHtml(msg)}</div>`;
+    }
+  }
+
+  await loadSalles();
 
   const form = container.querySelector('#salle-form');
   form.addEventListener('submit', async (e) => {
@@ -73,6 +123,7 @@ export async function render(container) {
       const res = await createSalle(data);
       toastSuccess(res.message || t('admin.success'));
       form.reset();
+      await loadSalles();
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : t('common.error');
       showFormError(form, msg);
@@ -81,6 +132,15 @@ export async function render(container) {
       setButtonLoading(btn, false);
     }
   });
+}
+
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 export function destroy() {}

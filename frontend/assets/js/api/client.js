@@ -44,9 +44,9 @@ export async function request(path, options = {}) {
     body = new URLSearchParams(form).toString();
   }
 
-  if (auth) {
-    const token = getStoredToken();
-    if (token) headers['Authorization'] = `Bearer ${token}`;
+  const token = getStoredToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
   }
 
   const url = `${CONFIG.API_BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;

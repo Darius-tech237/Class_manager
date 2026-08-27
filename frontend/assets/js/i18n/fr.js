@@ -12,10 +12,10 @@ export default {
   'nav.logout': 'Déconnexion',
 
   'auth.loginTitle': 'Connexion',
-  'auth.loginSubtitle': 'Utilisez votre email ou matricule',
+  'auth.loginSubtitle': 'Utilisez votre téléphone ou matricule',
   'auth.registerTitle': 'Créer un compte',
   'auth.registerSubtitle': 'Inscription étudiant',
-  'auth.login': 'Email ou matricule',
+  'auth.login': 'Téléphone ou matricule',
   'auth.password': 'Mot de passe',
   'auth.nom': 'Nom',
   'auth.prenom': 'Prénom',
