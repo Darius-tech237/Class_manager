@@ -74,7 +74,7 @@ if (!in_array($input['motif'], $allowedMotifs, true)) {
 if (!in_array($input['semestre'], ['1', '2'], true)) {
     json_response(400, ['message' => 'Semestre invalide. Utilisez 1 ou 2']);
 }
-
+$test = "BAD";
 try {
     $h_debut = normalize_time((string) $input['heure_debut']);
     $h_fin = normalize_time((string) $input['heure_fin']);
@@ -85,37 +85,19 @@ try {
 
     $pdo->beginTransaction();
 
-    $planningTable = null;
-    foreach (['emploi_temps_v2', 'emploi_temps', 'emploi_de_temps'] as $candidate) {
-        if (table_exists($pdo, $candidate)) {
-            $planningTable = $candidate;
-            break;
-        }
-    }
-
+    $planningTable = 'emploi_temps_v2';
     if ($planningTable) {
-        $sqlCours = "SELECT id_emploi AS id, 'cours' AS type, enseignant, code_matiere, filiere, heure_debut, heure_fin FROM `$planningTable` WHERE id_salle = ? AND jour = ? AND heure_debut < ? AND heure_fin > ?";
-        $paramsCours = [$input['id_salle'], $input['jour'], $h_fin, $h_debut];
-
-        if (column_exists($pdo, $planningTable, 'annule')) {
-            $sqlCours .= ' AND annule = 0';
-        }
-
-        if (column_exists($pdo, $planningTable, 'semestre')) {
-            $sqlCours .= ' AND semestre = ?';
-            $paramsCours[] = $input['semestre'];
-        }
-
-        if (column_exists($pdo, $planningTable, 'annee_academique')) {
-            $sqlCours .= ' AND annee_academique = ?';
-            $paramsCours[] = $input['annee_academique'] ?? null;
-        }
+        $sqlCours = "SELECT id_emploi AS id, 'cours' AS type, enseignant, code_matiere, filiere, heure_debut, heure_fin FROM `$planningTable`
+                        WHERE id_salle = ? AND jour = ?
+                        AND (heure_debut < ? AND heure_fin > ? OR heure_debut < ? AND heure_fin > ? OR heure_debut > ? AND heure_fin < ?)
+                        AND annule = 0 AND semestre = ? AND annee_academique = ?";
+        $paramsCours = [$input['id_salle'], $input['jour'], $h_fin, $h_fin, $h_debut, $h_debut, $h_debut, $h_fin, $input['semestre'], $input['annee_academique']];
 
         $sqlCours .= ' LIMIT 1';
 
         $stmt = $pdo->prepare($sqlCours);
         $stmt->execute($paramsCours);
-
+        
         if ($conflit = $stmt->fetch(PDO::FETCH_ASSOC)) {
             $pdo->rollBack();
             json_response(409, [
@@ -126,18 +108,9 @@ try {
     }
 
     $reservationTable = 'reservation';
-    $sqlResa = "SELECT id_resa AS id, 'reservation' AS type, id_user, motif, statut, heure_debut, heure_fin, commentaire FROM `$reservationTable` WHERE id_salle = ? AND jour = ? AND statut = 'confirmée' AND heure_debut < ? AND heure_fin > ?";
-    $paramsResa = [$input['id_salle'], $input['jour'], $h_fin, $h_debut];
-
-    if (column_exists($pdo, $reservationTable, 'semestre')) {
-        $sqlResa .= ' AND semestre = ?';
-        $paramsResa[] = $input['semestre'];
-    }
-
-    if (column_exists($pdo, $reservationTable, 'annee_academique')) {
-        $sqlResa .= ' AND annee_academique = ?';
-        $paramsResa[] = $input['annee_academique'] ?? null;
-    }
+    $sqlResa = "SELECT id_resa AS id, 'reservation' AS type, id_user, motif, statut, heure_debut, heure_fin, commentaire FROM `$reservationTable`
+        WHERE id_salle = ? AND jour = ? AND statut = 'confirmée' AND (heure_debut < ? AND heure_fin > ? OR heure_debut < ? AND heure_fin > ? OR heure_debut > ? AND heure_fin < ?) AND semestre = ? AND annee_academique = ?";
+    $paramsResa = [$input['id_salle'], $input['jour'], $h_fin, $h_fin, $h_debut, $h_debut, $h_debut, $h_fin, $input['semestre'], $input['annee_academique']];
 
     $sqlResa .= ' LIMIT 1';
 
@@ -160,18 +133,19 @@ try {
     $columns = ['id_user', 'id_salle', 'jour', 'heure_debut', 'heure_fin', 'semestre', 'motif', 'statut', 'commentaire'];
     $placeholders = implode(', ', array_fill(0, count($columns), '?'));
 
-    $stmt = $pdo->prepare("INSERT INTO reservation (" . implode(', ', $columns) . ") VALUES ($placeholders)");
+    $stmt = $pdo->prepare("INSERT INTO reservation (id_user, id_salle, jour, heure_debut, heure_fin, semestre, motif, statut, commentaire) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
     $stmt->execute([
         $input['id_user'],
         $input['id_salle'],
         $input['jour'],
         $h_debut,
         $h_fin,
-        $input['semestre'],
+        $input['semestre'], 
         $input['motif'],
         $statut,
         $input['commentaire'] ?? null,
     ]);
+    $test = "OK";
 
     $pdo->commit();
     json_response(201, [
@@ -186,5 +160,5 @@ try {
         $pdo->rollBack();
     }
     error_log($e->getMessage());
-    json_response(500, ['message' => 'Erreur serveur BDD' . $e->getMessage()]);
+    json_response(500, ['message' => 'Erreur serveur BDD ' . $test  . $e->getMessage()]);
 }
