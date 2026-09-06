@@ -2,5 +2,5 @@
 export const CONFIG = {
   API_BASE_URL: 'http://campushost:8081/api/v1',
   DEFAULT_LANG: 'fr',
-  DEFAULT_FILIERE: 'GI L2',
+  DEFAULT_FILIERE: 'MAT2',
 };

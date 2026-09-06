@@ -176,12 +176,23 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.salle-card-header > * {
+  min-width: 0;
 }
 
 .salle-card-name {
-  font-size: 1.1rem;
-  font-weight: 700;
+  overflow-wrap: anywhere;
 }
+
+.salle-card > .btn {
+  width: 100%;
+  margin-top: auto;
+}
+
+.salle-card-name { font-size: 1.1rem; font-weight: 700; }
 
 .salle-meta {
   display: flex;
