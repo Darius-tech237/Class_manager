@@ -18,3 +18,18 @@ export async function getPlanningRooms() {
 export async function getPlanningFilieres() {
   return request('planning.php?action=filieres');
 }
+
+export async function previewOfficialPlanning(file) {
+  const formData = new FormData();
+  formData.set('action', 'preview');
+  formData.set('file', file);
+  return request('planning-admin.php', { method: 'POST', formData, auth: true });
+}
+
+export async function saveOfficialPlanning(rows, resolutions = {}) {
+  return request('planning-admin.php', {
+    method: 'POST',
+    json: { action: 'commit', rows, resolutions },
+    auth: true,
+  });
+}

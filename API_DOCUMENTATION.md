@@ -203,6 +203,37 @@
   - 400: paramètres manquants ou date invalide
   - 500: erreur serveur
 
+### POST `/api/v1/planning-admin.php`
+
+- Description: Prévisualise un import CSV/XLSX ou enregistre des cours dans le planning officiel. Réservé à l’administrateur (`role_id = 1`).
+- En-tête requis: `Authorization: Bearer <token>`
+- Prévisualisation: `multipart/form-data` avec `action=preview` et `file`.
+- Enregistrement: `application/json` avec:
+  ```json
+  {
+    "action": "commit",
+    "rows": [{
+      "id_salle": 1,
+      "code_matiere": "MAT201",
+      "enseignant": "Dr. Nkou",
+      "filiere": "GI L2",
+      "jour": "Lundi",
+      "heure_debut": "08:00",
+      "heure_fin": "10:00",
+      "semestre": "1",
+      "annee_academique": "2026-2027"
+    }],
+    "resolutions": { "0": "replace" }
+  }
+  ```
+- Les fichiers CSV et XLSX (première feuille) doivent avoir les en-têtes `id_salle, code_matiere, enseignant, filiere, jour, heure_debut, heure_fin, semestre, annee_academique`. Taille maximale : 5 Mo; 500 cours par opération.
+- La prévisualisation identifie les chevauchements dans une même salle, un même jour, semestre et année académique. Pour chaque ligne en conflit, `resolutions` accepte `ignore` ou `replace`; remplacer annule les cours actifs qui chevauchent puis enregistre la nouvelle ligne. L’annulation de toute l’opération se fait avant l’envoi de l’enregistrement.
+- Erreurs principales:
+  - 400: données ou fichier invalide
+  - 401/403: authentification absente ou rôle insuffisant
+  - 409: conflit non résolu ou conflit apparu depuis la prévisualisation
+  - 500: erreur serveur
+
 ---
 
 ## Notes importantes

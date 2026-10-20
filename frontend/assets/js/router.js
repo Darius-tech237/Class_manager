@@ -10,6 +10,7 @@ import * as planning from './pages/planning.js?v=20261020-program-select';
 import * as salles from './pages/salles.js';
 import * as reservationNew from './pages/reservationNew.js';
 import * as adminSalleNew from './pages/adminSalleNew.js';
+import * as adminPlanning from './pages/adminPlanning.js';
 
 const routes = {
   '/dashboard': { page: dashboard, public: true },
@@ -19,6 +20,7 @@ const routes = {
   '/salles': { page: salles, public: true },
   '/reservations/new': { page: reservationNew, auth: true, roles: [1, 2, 3] },
   '/admin/salles/new': { page: adminSalleNew, auth: true, roles: [1] },
+  '/admin/planning': { page: adminPlanning, auth: true, roles: [1] },
 };
 
 let currentPage = null;
@@ -57,6 +59,7 @@ function getNavItems() {
   }
   if (loggedIn && isAdmin(user)) {
     items.push({ path: '/admin/salles/new', label: 'nav.adminSalle' });
+    items.push({ path: '/admin/planning', label: 'nav.adminPlanning' });
   }
   return items;
 }
