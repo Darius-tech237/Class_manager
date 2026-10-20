@@ -6,7 +6,7 @@ import { toastError } from './ui/toast.js';
 import * as dashboard from './pages/dashboard.js';
 import * as login from './pages/login.js';
 import * as register from './pages/register.js';
-import * as planning from './pages/planning.js';
+import * as planning from './pages/planning.js?v=20261020-planning-view';
 import * as salles from './pages/salles.js';
 import * as reservationNew from './pages/reservationNew.js';
 import * as adminSalleNew from './pages/adminSalleNew.js';

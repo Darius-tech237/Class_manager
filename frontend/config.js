@@ -1,6 +1,6 @@
 // Local config — copy from config.example.js if missing.
 let lien = "http://campushost:8081/api/v1"
-if (1) {
+if (0) {
   lien = "http://192.168.43.198:8081/api/v1"
 }
 export const CONFIG = {

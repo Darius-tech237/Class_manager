@@ -248,6 +248,179 @@
 .reservation-result-warning .reservation-result-icon { color: var(--color-warning); }
 .reservation-result-content { min-width: 0; flex: 1; }
 
+.planning-view-picker {
+  margin: 0 0 var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.planning-view-picker h2 {
+  margin-bottom: var(--space-md);
+  font-size: 1rem;
+}
+
+.planning-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.planning-mode {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 1.5rem;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 5.25rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.planning-mode.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.planning-mode:hover:not(.active) {
+  border-color: var(--color-primary);
+  background: var(--color-surface-2);
+}
+
+.planning-mode-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.planning-mode-copy { display: grid; gap: 0.2rem; }
+.planning-mode-copy strong { font-size: 0.95rem; }
+.planning-mode-copy small { color: var(--color-text-muted); font-size: 0.78rem; }
+.planning-mode-check { color: transparent; font-size: 1.1rem; font-weight: 800; text-align: center; }
+.planning-mode.active .planning-mode-check { color: var(--color-primary); }
+
+.planning-filter-card { margin-bottom: var(--space-lg); }
+.planning-filter-row { align-items: end; }
+.planning-filter-row .form-group { min-width: 160px; }
+.planning-submit { min-width: 150px; }
+.planning-submit span { font-size: 1.15rem; line-height: 1; }
+
+.planning-prompt {
+  padding: var(--space-xl);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.planning-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin-bottom: var(--space-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-border);
+}
+
+.planning-summary > div {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1 1 150px;
+  padding: 0.85rem 1rem;
+  background: var(--color-surface);
+}
+
+.planning-summary-label {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.room-schedule {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-border);
+}
+
+.room-day { min-width: 0; background: var(--color-surface); }
+
+.room-day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 0.9rem;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.room-day-heading span {
+  display: grid;
+  place-items: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.25rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+}
+
+.room-day-content { display: grid; align-content: start; gap: 0.55rem; min-height: 150px; padding: 0.7rem; }
+
+.room-lesson {
+  display: grid;
+  gap: 0.22rem;
+  padding: 0.7rem;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-accent-light);
+  overflow-wrap: anywhere;
+}
+
+.room-lesson-time { color: var(--color-accent); font-size: 0.72rem; font-weight: 800; }
+.room-lesson-course { color: var(--color-text); font-size: 0.86rem; }
+.room-lesson-teacher, .room-lesson-program { color: var(--color-text-muted); font-size: 0.75rem; }
+.room-day-free { padding: 0.7rem; color: var(--color-text-muted); font-size: 0.8rem; }
+
+@media (max-width: 900px) {
+  .room-schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .planning-view-picker { padding: var(--space-md); }
+  .planning-mode-switch { grid-template-columns: 1fr; gap: var(--space-sm); }
+  .planning-mode { min-height: 4.5rem; }
+  .planning-filter-card { padding: var(--space-md); }
+  .planning-submit { width: 100%; }
+  .room-schedule { grid-template-columns: 1fr; }
+  .room-day-content { min-height: 70px; }
+}
+
 .reservation-result-heading {
   display: flex;
   align-items: flex-start;
