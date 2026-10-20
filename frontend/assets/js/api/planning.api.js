@@ -14,3 +14,7 @@ export async function getRoomPlanning(salleId, debut, fin) {
 export async function getPlanningRooms() {
   return request('planning.php?action=salles');
 }
+
+export async function getPlanningFilieres() {
+  return request('planning.php?action=filieres');
+}

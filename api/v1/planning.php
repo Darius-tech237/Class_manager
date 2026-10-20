@@ -20,6 +20,19 @@ if ($action === 'salles') {
     exit();
 }
 
+if ($action === 'filieres') {
+    try {
+        $annee = date('Y') . '-' . (date('Y') + 1);
+        $stmt = $pdo->prepare("SELECT DISTINCT filiere FROM emploi_temps_v2 WHERE annule = 0 AND annee_academique = :annee ORDER BY filiere");
+        $stmt->execute(['annee' => $annee]);
+        echo json_encode(['status' => 'success', 'data' => $stmt->fetchAll(PDO::FETCH_COLUMN)], JSON_UNESCAPED_UNICODE);
+    } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(['status' => 'error', 'message' => 'Erreur serveur']);
+    }
+    exit();
+}
+
 if ((!$filiere && !$salleId) || ($filiere && $salleId) || !$debut || !$fin) {
     http_response_code(400); // Bad Request
     echo json_encode(['status' => 'error', 'message' => 'Fournir une filiere ou une salle, ainsi que debut et fin']);

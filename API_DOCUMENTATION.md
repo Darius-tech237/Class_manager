@@ -172,11 +172,12 @@
 
 ### GET `/api/v1/planning.php`
 
-- Description: Retourne le planning officiel pour une filière sur une plage de dates.
-- Paramètres query string:
-  - `filiere` (string, requis)
+- `?action=filieres`: retourne les filières distinctes ayant des cours actifs pour l'année académique courante.
+- `?action=salles`: retourne les salles actives disponibles pour le filtre de planning.
+- Pour consulter un planning, fournir exactement l'un des paramètres `filiere` ou `salle_id`, avec:
   - `debut` (string, requis): format `YYYY-MM-DD`
   - `fin` (string, requis): format `YYYY-MM-DD`
+- `salle_id` est l'identifiant numérique de la salle.
 - Réponse 200:
   ```json
   {

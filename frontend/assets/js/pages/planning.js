@@ -1,6 +1,6 @@
 import { CONFIG } from '../../../config.js';
 import { t } from '../i18n/index.js';
-import { getPlanning, getPlanningRooms, getRoomPlanning } from '../api/planning.api.js';
+import { getPlanning, getPlanningFilieres, getPlanningRooms, getRoomPlanning } from '../api/planning.api.js?v=20261020-program-select';
 import { getCurrentWeekRange } from '../utils/dates.js';
 import { validateDateRange } from '../utils/validators.js';
 import { loadingHtml } from '../ui/loader.js';
@@ -42,7 +42,9 @@ export async function render(container) {
         <div class="form-row planning-filter-row">
           <div class="form-group" id="planning-program-field">
             <label class="form-label" for="filiere" data-i18n="planning.filiere">${t('planning.filiere')}</label>
-            <input class="form-input" type="text" id="filiere" name="filiere" value="${CONFIG.DEFAULT_FILIERE}" required>
+            <select class="form-select" id="filiere" name="filiere" required disabled>
+              <option value="">${t('planning.loadingPrograms')}</option>
+            </select>
           </div>
           <div class="form-group" id="planning-room-field" hidden>
             <label class="form-label" for="salle" data-i18n="planning.room">${t('planning.room')}</label>
@@ -138,6 +140,30 @@ export async function render(container) {
     if (mode === 'room' && roomSelect.value) load();
   });
 
+  const programSelect = form.filiere;
+  programSelect.addEventListener('change', () => {
+    if (mode === 'program' && programSelect.value) load();
+  });
+
+  getPlanningFilieres()
+    .then((response) => {
+      const filieres = response.data || [];
+      programSelect.innerHTML = `<option value="">${t('planning.chooseProgram')}</option>${filieres.map((filiere) => `
+        <option value="${escapeHtml(filiere)}">${escapeHtml(filiere)}</option>
+      `).join('')}`;
+      programSelect.disabled = filieres.length === 0;
+      if (!filieres.length) {
+        programSelect.innerHTML = `<option value="">${t('planning.noPrograms')}</option>`;
+        return;
+      }
+      programSelect.value = filieres.includes(CONFIG.DEFAULT_FILIERE) ? CONFIG.DEFAULT_FILIERE : filieres[0];
+      if (mode === 'program') load();
+    })
+    .catch((err) => {
+      programSelect.innerHTML = `<option value="">${t('planning.programsUnavailable')}</option>`;
+      toastError(err instanceof ApiError ? err.message : t('common.error'));
+    });
+
   getPlanningRooms()
     .then((roomResponse) => {
       const rooms = roomResponse.data || [];
@@ -152,7 +178,6 @@ export async function render(container) {
       toastError(err instanceof ApiError ? err.message : t('common.error'));
     });
 
-  await load();
 }
 
 function renderResults(el, res, mode) {
