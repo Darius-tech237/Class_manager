@@ -192,7 +192,7 @@
         -- 2. DONNEES SALLE DE TEST 
         -- =============================================
         INSERT INTO `salle` (`nom`, `capacite`, `campus`, `type`, `actif`, `necessiteValidation`) VALUES
-        ('A101', 60, 'A', 'Salle etude', 1, 0),
+        ('A101', 60, 'A', 'Salle', 1, 0),
         ('A203', 80, 'A', 'Labo', 1, 1),
         ('Amphi 500', 500, 'A', 'Amphi', 1, 0);
 

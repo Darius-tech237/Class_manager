@@ -12,6 +12,7 @@ $nom = isset($_POST['nom']) ? trim($_POST['nom']) : '';
 $capacite = isset($_POST['capacite']) ? (int) $_POST['capacite'] : 0;
 $campus = isset($_POST['campus']) ? trim($_POST['campus']) : '';
 $type = isset($_POST['type']) ? trim($_POST['type']) : '';
+$validationInput = isset($_POST['necessiteValidation']) ? (string) $_POST['necessiteValidation'] : '0';
 
 if ($nom === '') {
     json_error(400, "Donnez le nom de la salle");
@@ -22,9 +23,13 @@ if ($capacite <= 0) {
 if (!in_array(strtoupper($campus), ['A', 'B', 'C'], true)) {
     json_error(400, "Campus invalide");
 }
-if ($type === '') {
+if (!in_array($type, ['Amphi', 'Labo', 'Salle', 'Salle reunion'], true)) {
     json_error(400, "Type invalide");
 }
+if (!in_array($validationInput, ['0', '1', 'false', 'true'], true)) {
+    json_error(400, "Valeur de validation invalide");
+}
+$necessiteValidation = $type === 'Salle reunion' || in_array($validationInput, ['1', 'true'], true);
 
 try {
     $nom = strtoupper($nom);
@@ -36,23 +41,25 @@ try {
     $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($existing) {
-        $sql = "UPDATE salle SET capacite = :capacite, campus = :campus, `type` = :type WHERE id_salle = :id_salle";
+        $sql = "UPDATE salle SET capacite = :capacite, campus = :campus, `type` = :type, necessiteValidation = :necessiteValidation WHERE id_salle = :id_salle";
         $stmt = $pdo->prepare($sql);
         $success = $stmt->execute([
             ':capacite' => $capacite,
             ':campus' => $campus,
             ':type' => $type,
+            ':necessiteValidation' => $necessiteValidation ? 1 : 0,
             ':id_salle' => $existing['id_salle'],
         ]);
         $message = "Salle mise à jour avec succès";
     } else {
-        $sql = "INSERT INTO salle (nom, capacite, campus, `type`) VALUES (:nom, :capacite, :campus, :type)";
+        $sql = "INSERT INTO salle (nom, capacite, campus, `type`, necessiteValidation) VALUES (:nom, :capacite, :campus, :type, :necessiteValidation)";
         $stmt = $pdo->prepare($sql);
         $success = $stmt->execute([
             ':nom' => $nom,
             ':capacite' => $capacite,
             ':campus' => $campus,
             ':type' => $type,
+            ':necessiteValidation' => $necessiteValidation ? 1 : 0,
         ]);
         $message = "Salle créée avec succès";
     }
