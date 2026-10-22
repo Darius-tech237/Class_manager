@@ -1,6 +1,9 @@
 export default {
   'app.name': 'Campus Resa',
-  'app.footer': 'Campus Resa — Réservation de salles',
+  'footer.role': 'Développeur de l’application',
+  'footer.whatsapp': 'WhatsApp',
+  'footer.email': 'E-mail',
+  'footer.facebook': 'Facebook',
 
   'nav.dashboard': 'Tableau de bord',
   'nav.planning': 'Emploi du temps',

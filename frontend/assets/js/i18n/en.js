@@ -1,6 +1,9 @@
 export default {
   'app.name': 'Campus Resa',
-  'app.footer': 'Campus Resa — Room scheduling',
+  'footer.role': 'App developer',
+  'footer.whatsapp': 'WhatsApp',
+  'footer.email': 'Email',
+  'footer.facebook': 'Facebook',
 
   'nav.dashboard': 'Dashboard',
   'nav.planning': 'Timetable',
