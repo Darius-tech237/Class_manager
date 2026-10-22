@@ -10,7 +10,7 @@ import * as planning from './pages/planning.js?v=20261020-program-select';
 import * as salles from './pages/salles.js';
 import * as reservationNew from './pages/reservationNew.js';
 import * as adminSalleNew from './pages/adminSalleNew.js';
-import * as adminPlanning from './pages/adminPlanning.js';
+import * as adminPlanning from './pages/adminPlanning.js?v=20261020-admin-print';
 
 const routes = {
   '/dashboard': { page: dashboard, public: true },

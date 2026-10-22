@@ -33,3 +33,24 @@ export async function saveOfficialPlanning(rows, resolutions = {}) {
     auth: true,
   });
 }
+
+export async function getOfficialPlanningOptions() {
+  return request('planning-admin.php', {
+    method: 'POST',
+    json: { action: 'options' },
+    auth: true,
+  });
+}
+
+export async function getOfficialPlanning(type, filter, academicYear) {
+  return request('planning-admin.php', {
+    method: 'POST',
+    json: {
+      action: 'list',
+      type,
+      filter,
+      annee_academique: academicYear,
+    },
+    auth: true,
+  });
+}

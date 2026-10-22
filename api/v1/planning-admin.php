@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../middleware.php';
+require_once __DIR__ . '/middleware.php';
 require_once __DIR__ . '/../../config.php';
 
 function planning_admin_response(int $status, array $payload): void
@@ -292,6 +292,73 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 try {
     $input = planning_admin_input();
     $action = $input['action'] ?? '';
+
+    if ($action === 'options') {
+        $programsByYear = [];
+        $programRows = $pdo->query(
+            'SELECT DISTINCT annee_academique, filiere FROM emploi_temps_v2
+             WHERE annule = 0 ORDER BY annee_academique DESC, filiere'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($programRows as $program) {
+            $programsByYear[$program['annee_academique']][] = $program['filiere'];
+        }
+        $years = $pdo->query(
+            'SELECT DISTINCT annee_academique FROM emploi_temps_v2 ORDER BY annee_academique DESC'
+        )->fetchAll(PDO::FETCH_COLUMN);
+        $currentYear = (int) date('Y');
+        if ((int) date('n') < 9) {
+            $currentYear--;
+        }
+        $currentAcademicYear = $currentYear . '-' . ($currentYear + 1);
+        if (!in_array($currentAcademicYear, $years, true)) {
+            array_unshift($years, $currentAcademicYear);
+        }
+
+        $rooms = $pdo->query(
+            'SELECT id_salle, nom, campus FROM salle ORDER BY campus, nom'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        planning_admin_response(200, ['years' => $years, 'rooms' => $rooms, 'filieres' => $programsByYear]);
+    }
+
+    if ($action === 'list') {
+        $yearInput = $input['annee_academique'] ?? '';
+        if (!is_scalar($yearInput)) {
+            planning_admin_response(400, ['message' => 'Année académique invalide']);
+        }
+        $year = trim((string) $yearInput);
+        $type = $input['type'] ?? '';
+        $filter = $input['filter'] ?? '';
+        if (!preg_match('/^(\d{4})-(\d{4})$/', $year, $yearParts)
+            || (int) $yearParts[2] !== (int) $yearParts[1] + 1) {
+            planning_admin_response(400, ['message' => 'Année académique invalide']);
+        }
+        if (!in_array($type, ['filiere', 'salle'], true) || !is_scalar($filter) || trim((string) $filter) === '') {
+            planning_admin_response(400, ['message' => 'Choisissez une filière ou une salle']);
+        }
+        $where = $type === 'salle' ? 'e.id_salle = :filter' : 'e.filiere = :filter';
+        if ($type === 'salle' && !ctype_digit((string) $filter)) {
+            planning_admin_response(400, ['message' => 'Identifiant de salle invalide']);
+        }
+        $stmt = $pdo->prepare(
+            "SELECT e.id_emploi, e.jour, e.code_matiere, e.enseignant, e.filiere,
+                    e.semestre, e.heure_debut, e.heure_fin, s.id_salle, s.nom AS salle
+             FROM emploi_temps_v2 e
+             JOIN salle s ON s.id_salle = e.id_salle
+             WHERE $where AND e.annee_academique = :year AND e.annule = 0
+             ORDER BY FIELD(e.jour, 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'),
+                      e.heure_debut, e.filiere, s.nom"
+        );
+        $stmt->execute([
+            'filter' => $type === 'salle' ? (int) $filter : trim((string) $filter),
+            'year' => $year,
+        ]);
+        planning_admin_response(200, [
+            'annee_academique' => $year,
+            'type' => $type,
+            'filter' => (string) $filter,
+            'data' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+        ]);
+    }
 
     if ($action === 'preview') {
         if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {

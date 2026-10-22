@@ -122,7 +122,7 @@
         "nom": "A101",
         "capacite": 60,
         "campus": "A",
-        "type": "Salle etude",
+        "type": "Salle",
         "prochain_cours_a": "10:00",
         "type_occupation": "cours",
         "prochaine_reservation_a": null
@@ -205,8 +205,9 @@
 
 ### POST `/api/v1/planning-admin.php`
 
-- Description: Prévisualise un import CSV/XLSX ou enregistre des cours dans le planning officiel. Réservé à l’administrateur (`role_id = 1`).
+- Description: Consulte les options et le planning complet, prévisualise un import CSV/XLSX ou enregistre des cours dans le planning officiel. Réservé à l’administrateur (`role_id = 1`).
 - En-tête requis: `Authorization: Bearer <token>`
+- Options pour la page imprimable: `application/json` avec `{"action":"options"}` retourne les années, salles et filières disponibles. Pour afficher un planning, envoyer `{"action":"list","type":"filiere","filter":"GI L2","annee_academique":"2026-2027"}`; `type` vaut `filiere` ou `salle` (dans ce cas, `filter` est l’identifiant de salle). La réponse contient tous les cours actifs de l’année, avec les deux semestres.
 - Prévisualisation: `multipart/form-data` avec `action=preview` et `file`.
 - Enregistrement: `application/json` avec:
   ```json

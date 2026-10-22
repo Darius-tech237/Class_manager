@@ -67,7 +67,7 @@
             nom VARCHAR(100) NOT NULL,
             capacite INT NOT NULL CHECK (capacite > 0),
             campus ENUM('A', 'B', 'C') NOT NULL,
-            type ENUM('Amphi', 'Labo', 'Salle etude', 'Salle reunion') NOT NULL,
+            type ENUM('Amphi', 'Labo', 'Salle', 'Salle reunion') NOT NULL,
             actif BOOLEAN DEFAULT TRUE,
             necessiteValidation BOOLEAN DEFAULT FALSE,
             INDEX idx_type_capacite (type, capacite)
