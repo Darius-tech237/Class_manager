@@ -1,6 +1,7 @@
 export default {
   'app.name': 'Campus Resa',
   'footer.role': 'Développeur de l’application',
+  'footer.contactTitle': 'Me contacter',
   'footer.whatsapp': 'WhatsApp',
   'footer.email': 'E-mail',
   'footer.facebook': 'Facebook',
