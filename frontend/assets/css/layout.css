@@ -180,7 +180,7 @@
 
 .app-footer {
   padding: var(--space-2xl) var(--space-lg);
-  background: #182033;
+  background: linear-gradient(to bottom, var(--color-bg), #182033 24px);
   color: #c4ccda;
   font-size: 0.85rem;
 }
