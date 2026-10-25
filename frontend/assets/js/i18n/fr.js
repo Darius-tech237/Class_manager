@@ -1,7 +1,10 @@
 export default {
   'app.name': 'Campus Resa',
-  'footer.role': 'Développeur de l’application',
+  'footer.description': 'Une plateforme simple et efficace pour consulter les disponibilités et gérer les réservations des salles universitaires.',
+  'footer.navigation': 'Navigation rapide',
   'footer.contactTitle': 'Me contacter',
+  'footer.copyright': '©',
+  'footer.developedBy': 'Développé par',
   'footer.whatsapp': 'WhatsApp',
   'footer.email': 'E-mail',
   'footer.facebook': 'Facebook',
@@ -15,6 +18,7 @@ export default {
   'nav.login': 'Connexion',
   'nav.register': 'Inscription',
   'nav.logout': 'Déconnexion',
+  'nav.profile': 'Ouvrir le menu du profil de {name}',
 
   'auth.loginTitle': 'Connexion',
   'auth.loginSubtitle': 'Utilisez votre téléphone ou matricule',

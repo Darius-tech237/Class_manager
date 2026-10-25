@@ -1,6 +1,6 @@
-import { t } from './i18n/index.js';
+import { getLang, t } from './i18n/index.js';
 import { getUser, isLoggedIn } from './state/auth.js';
-import { canReserve, isAdmin } from './utils/roles.js';
+import { canReserve, getRoleLabel, isAdmin } from './utils/roles.js';
 import { toastError } from './ui/toast.js';
 
 import * as dashboard from './pages/dashboard.js';
@@ -68,13 +68,29 @@ export function renderNav() {
   const path = getCurrentPath();
   const items = getNavItems();
   const navHtml = items.map((item) =>
-    `<a href="#${item.path}" class="nav-link${path === item.path ? ' active' : ''}" data-i18n="${item.label}">${t(item.label)}</a>`
+    `<a href="#${item.path}" class="nav-link${path === item.path ? ' active' : ''}"${path === item.path ? ' aria-current="page"' : ''} data-i18n="${item.label}">${t(item.label)}</a>`
   ).join('');
 
   const desktop = document.getElementById('nav-desktop');
   const mobile = document.getElementById('nav-mobile');
   if (desktop) desktop.innerHTML = navHtml;
-  if (mobile) mobile.innerHTML = navHtml;
+  if (mobile) {
+    const mobileAuthLinks = isLoggedIn() ? '' : `
+      <div class="mobile-auth-links">
+        <a href="#/login" class="nav-link${path === '/login' ? ' active' : ''}"${path === '/login' ? ' aria-current="page"' : ''} data-i18n="nav.login">${t('nav.login')}</a>
+        <a href="#/register" class="nav-link${path === '/register' ? ' active' : ''}"${path === '/register' ? ' aria-current="page"' : ''} data-i18n="nav.register">${t('nav.register')}</a>
+      </div>
+    `;
+    mobile.innerHTML = navHtml + mobileAuthLinks;
+    mobile.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMobileNavigation);
+    });
+  }
+
+  const footerNav = document.getElementById('footer-nav');
+  if (footerNav) footerNav.innerHTML = navHtml;
+  const year = document.getElementById('copyright-year');
+  if (year) year.textContent = String(new Date().getFullYear());
 
   const userMenu = document.getElementById('user-menu');
   if (!userMenu) return;
@@ -82,11 +98,66 @@ export function renderNav() {
   if (isLoggedIn()) {
     const user = getUser();
     const name = [user?.prenom, user?.nom].filter(Boolean).join(' ') || user?.email || '';
-    userMenu.innerHTML = `
-      <span class="user-name" title="${name}">${name}</span>
-      <button type="button" class="btn btn-secondary btn-sm" id="logout-btn" data-i18n="nav.logout">${t('nav.logout')}</button>
-    `;
-    document.getElementById('logout-btn')?.addEventListener('click', async () => {
+    const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase() || '?';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'profile-trigger';
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', 'profile-menu');
+    trigger.setAttribute('aria-label', t('nav.profile', { name }));
+    trigger.title = name;
+
+    const avatar = document.createElement('span');
+    avatar.className = 'profile-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = initials;
+    const profileName = document.createElement('span');
+    profileName.className = 'profile-name';
+    profileName.textContent = name;
+    const chevron = document.createElement('span');
+    chevron.className = 'profile-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.textContent = '▾';
+    trigger.append(avatar, profileName, chevron);
+
+    const menu = document.createElement('div');
+    menu.className = 'profile-menu';
+    menu.id = 'profile-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', t('nav.profile', { name }));
+
+    const identity = document.createElement('div');
+    identity.className = 'profile-menu-identity';
+    const identityName = document.createElement('strong');
+    identityName.textContent = name;
+    identity.append(identityName);
+    const role = getRoleLabel(user, getLang());
+    if (role) {
+      const identityRole = document.createElement('span');
+      identityRole.textContent = role;
+      identity.append(identityRole);
+    }
+
+    const logoutButton = document.createElement('button');
+    logoutButton.type = 'button';
+    logoutButton.className = 'profile-logout';
+    logoutButton.textContent = t('nav.logout');
+    menu.append(identity, logoutButton);
+    userMenu.replaceChildren(trigger, menu);
+    trigger.id = 'profile-trigger';
+
+    trigger.addEventListener('click', () => {
+      const open = trigger.getAttribute('aria-expanded') === 'true';
+      trigger.setAttribute('aria-expanded', String(!open));
+      menu.hidden = open;
+      if (!open) {
+        closeMobileNavigation();
+        logoutButton.focus();
+      }
+    });
+
+    logoutButton.addEventListener('click', async () => {
       const { logout } = await import('./state/auth.js');
       const { toastSuccess } = await import('./ui/toast.js');
       await logout();
@@ -103,6 +174,7 @@ export function renderNav() {
 }
 
 async function handleRoute() {
+  closeMobileNavigation();
   const path = getCurrentPath();
   const route = routes[path];
 
@@ -151,6 +223,29 @@ export function initRouter() {
     const btn = document.getElementById('menu-toggle');
     const open = nav.classList.toggle('open');
     btn.setAttribute('aria-expanded', String(open));
+    if (open) nav.querySelector('a')?.focus();
+  });
+
+  document.addEventListener('click', (event) => {
+    const userMenu = document.getElementById('user-menu');
+    if (userMenu && !userMenu.contains(event.target)) closeProfileMenu();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const profileTrigger = document.getElementById('profile-trigger');
+    const profileMenu = document.getElementById('profile-menu');
+    if (profileTrigger?.getAttribute('aria-expanded') === 'true') {
+      closeProfileMenu();
+      profileTrigger.focus();
+      return;
+    }
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileNav = document.getElementById('nav-mobile');
+    if (mobileNav?.classList.contains('open')) {
+      closeMobileNavigation();
+      menuToggle?.focus();
+    }
   });
 
   if (!window.location.hash) {
@@ -162,4 +257,19 @@ export function initRouter() {
 
 export function refreshRoute() {
   handleRoute();
+}
+
+function closeMobileNavigation() {
+  const nav = document.getElementById('nav-mobile');
+  const button = document.getElementById('menu-toggle');
+  nav?.classList.remove('open');
+  button?.setAttribute('aria-expanded', 'false');
+}
+
+function closeProfileMenu() {
+  const trigger = document.getElementById('profile-trigger');
+  const menu = document.getElementById('profile-menu');
+  if (!trigger || !menu) return;
+  trigger.setAttribute('aria-expanded', 'false');
+  menu.hidden = true;
 }

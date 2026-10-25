@@ -1,7 +1,10 @@
 export default {
   'app.name': 'Campus Resa',
-  'footer.role': 'App developer',
+  'footer.description': 'A simple, effective platform to check availability and manage university room reservations.',
+  'footer.navigation': 'Quick links',
   'footer.contactTitle': 'Get in touch',
+  'footer.copyright': '©',
+  'footer.developedBy': 'Developed by',
   'footer.whatsapp': 'WhatsApp',
   'footer.email': 'Email',
   'footer.facebook': 'Facebook',
@@ -15,6 +18,7 @@ export default {
   'nav.login': 'Log in',
   'nav.register': 'Sign up',
   'nav.logout': 'Log out',
+  'nav.profile': 'Open profile menu for {name}',
 
   'auth.loginTitle': 'Log in',
   'auth.loginSubtitle': 'Use your email or student ID',
