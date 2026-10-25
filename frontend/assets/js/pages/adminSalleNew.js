@@ -36,6 +36,12 @@ export async function render(container) {
             ${ROOM_TYPES.map((rt) => `<option value="${rt}">${rt}</option>`).join('')}
           </select>
         </div>
+        <div class="form-group">
+          <label class="form-label">
+            <input type="checkbox" id="necessiteValidation" name="necessiteValidation">
+            <span data-i18n="admin.needsValidation">${t('admin.needsValidation')}</span>
+          </label>
+        </div>
         <button type="submit" class="btn btn-primary" data-i18n="admin.submit">${t('admin.submit')}</button>
       </form>
     </div>
@@ -52,18 +58,18 @@ export async function render(container) {
       }
       listContainer.innerHTML = `
         <div class="card" style="margin-bottom:1.5rem">
-          <div class="card-header"><strong>${t('admin.salleListTitle') || 'Liste des salles'}</strong></div>
+          <div class="card-header"><strong>${t('admin.salleListTitle')}</strong></div>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>${t('admin.salleId') || 'ID'}</th>
-                  <th>${t('admin.nom') || 'Nom'}</th>
-                  <th>${t('admin.capacite') || 'Capacité'}</th>
-                  <th>${t('admin.campus') || 'Campus'}</th>
-                  <th>${t('admin.type') || 'Type'}</th>
-                  <th>${t('admin.actif') || 'Actif'}</th>
-                  <th>${t('admin.needsValidation') || 'Validation'}</th>
+                  <th>${t('admin.salleId')}</th>
+                  <th>${t('admin.nom')}</th>
+                  <th>${t('admin.capacite')}</th>
+                  <th>${t('admin.campus')}</th>
+                  <th>${t('admin.type')}</th>
+                  <th>${t('admin.actif')}</th>
+                  <th>${t('admin.approvalRequired')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -74,8 +80,8 @@ export async function render(container) {
                     <td>${escapeHtml(s.capacite)}</td>
                     <td>${escapeHtml(s.campus)}</td>
                     <td>${escapeHtml(s.type)}</td>
-                    <td>${s.actif ? '✓' : '✕'}</td>
-                    <td>${s.necessiteValidation ? '✓' : '✕'}</td>
+                    <td>${Number(s.actif) === 1 ? t('admin.active') : t('admin.inactive')}</td>
+                    <td>${Number(s.necessiteValidation) === 1 ? t('admin.yes') : t('admin.no')}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -92,6 +98,18 @@ export async function render(container) {
   await loadSalles();
 
   const form = container.querySelector('#salle-form');
+  const validationField = form.necessiteValidation;
+  const typeField = form.type;
+
+  function updateValidationField() {
+    const isMeetingRoom = typeField.value === 'Salle reunion';
+    if (isMeetingRoom) validationField.checked = true;
+    validationField.disabled = isMeetingRoom;
+  }
+
+  typeField.addEventListener('change', updateValidationField);
+  updateValidationField();
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearFieldErrors(form);
@@ -102,6 +120,7 @@ export async function render(container) {
       capacite: form.capacite.value,
       campus: form.campus.value,
       type: form.type.value,
+      necessiteValidation: validationField.checked ? '1' : '0',
     };
 
     let valid = true;
@@ -123,6 +142,7 @@ export async function render(container) {
       const res = await createSalle(data);
       toastSuccess(res.message || t('admin.success'));
       form.reset();
+      updateValidationField();
       await loadSalles();
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : t('common.error');

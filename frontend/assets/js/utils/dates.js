@@ -2,11 +2,11 @@ export const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi
 
 export const CAMPUS = ['A', 'B', 'C'];
 
-export const ROOM_TYPES = ['Amphi', 'Labo', 'Salle etude', 'Salle reunion'];
+export const ROOM_TYPES = ['Amphi', 'Labo', 'Salle', 'Salle reunion'];
 
 export const MOTIFS = [
-  'cours_hors_prog',
-  'TD_hors_prog',
+  'cours hors prog',
+  'TDhors prog',
   'etude_groupe',
   'CC',
   'autre',

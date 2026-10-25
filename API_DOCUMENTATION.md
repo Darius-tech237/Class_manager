@@ -122,7 +122,7 @@
         "nom": "A101",
         "capacite": 60,
         "campus": "A",
-        "type": "Salle etude",
+        "type": "Salle",
         "prochain_cours_a": "10:00",
         "type_occupation": "cours",
         "prochaine_reservation_a": null
@@ -172,11 +172,12 @@
 
 ### GET `/api/v1/planning.php`
 
-- Description: Retourne le planning officiel pour une filière sur une plage de dates.
-- Paramètres query string:
-  - `filiere` (string, requis)
+- `?action=filieres`: retourne les filières distinctes ayant des cours actifs pour l'année académique courante.
+- `?action=salles`: retourne les salles actives disponibles pour le filtre de planning.
+- Pour consulter un planning, fournir exactement l'un des paramètres `filiere` ou `salle_id`, avec:
   - `debut` (string, requis): format `YYYY-MM-DD`
   - `fin` (string, requis): format `YYYY-MM-DD`
+- `salle_id` est l'identifiant numérique de la salle.
 - Réponse 200:
   ```json
   {
@@ -200,6 +201,38 @@
   ```
 - Erreurs principales:
   - 400: paramètres manquants ou date invalide
+  - 500: erreur serveur
+
+### POST `/api/v1/planning-admin.php`
+
+- Description: Consulte les options et le planning complet, prévisualise un import CSV/XLSX ou enregistre des cours dans le planning officiel. Réservé à l’administrateur (`role_id = 1`).
+- En-tête requis: `Authorization: Bearer <token>`
+- Options pour la page imprimable: `application/json` avec `{"action":"options"}` retourne les années, salles et filières disponibles. Pour afficher un planning, envoyer `{"action":"list","type":"filiere","filter":"GI L2","annee_academique":"2026-2027"}`; `type` vaut `filiere` ou `salle` (dans ce cas, `filter` est l’identifiant de salle). La réponse contient tous les cours actifs de l’année, avec les deux semestres.
+- Prévisualisation: `multipart/form-data` avec `action=preview` et `file`.
+- Enregistrement: `application/json` avec:
+  ```json
+  {
+    "action": "commit",
+    "rows": [{
+      "id_salle": 1,
+      "code_matiere": "MAT201",
+      "enseignant": "Dr. Nkou",
+      "filiere": "GI L2",
+      "jour": "Lundi",
+      "heure_debut": "08:00",
+      "heure_fin": "10:00",
+      "semestre": "1",
+      "annee_academique": "2026-2027"
+    }],
+    "resolutions": { "0": "replace" }
+  }
+  ```
+- Les fichiers CSV et XLSX (première feuille) doivent avoir les en-têtes `id_salle, code_matiere, enseignant, filiere, jour, heure_debut, heure_fin, semestre, annee_academique`. Taille maximale : 5 Mo; 500 cours par opération.
+- La prévisualisation identifie les chevauchements dans une même salle, un même jour, semestre et année académique. Pour chaque ligne en conflit, `resolutions` accepte `ignore` ou `replace`; remplacer annule les cours actifs qui chevauchent puis enregistre la nouvelle ligne. L’annulation de toute l’opération se fait avant l’envoi de l’enregistrement.
+- Erreurs principales:
+  - 400: données ou fichier invalide
+  - 401/403: authentification absente ou rôle insuffisant
+  - 409: conflit non résolu ou conflit apparu depuis la prévisualisation
   - 500: erreur serveur
 
 ---

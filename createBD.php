@@ -67,7 +67,7 @@
             nom VARCHAR(100) NOT NULL,
             capacite INT NOT NULL CHECK (capacite > 0),
             campus ENUM('A', 'B', 'C') NOT NULL,
-            type ENUM('Amphi', 'Labo', 'Salle etude', 'Salle reunion') NOT NULL,
+            type ENUM('Amphi', 'Labo', 'Salle', 'Salle reunion') NOT NULL,
             actif BOOLEAN DEFAULT TRUE,
             necessiteValidation BOOLEAN DEFAULT FALSE,
             INDEX idx_type_capacite (type, capacite)
@@ -192,7 +192,7 @@
         -- 2. DONNEES SALLE DE TEST 
         -- =============================================
         INSERT INTO `salle` (`nom`, `capacite`, `campus`, `type`, `actif`, `necessiteValidation`) VALUES
-        ('A101', 60, 'A', 'Salle etude', 1, 0),
+        ('A101', 60, 'A', 'Salle', 1, 0),
         ('A203', 80, 'A', 'Labo', 1, 1),
         ('Amphi 500', 500, 'A', 'Amphi', 1, 0);
 

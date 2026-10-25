@@ -31,7 +31,7 @@ function extractMessage(data, status) {
 }
 
 export async function request(path, options = {}) {
-  const { method = 'GET', json, form, auth = false, skipAuthRedirect = false } = options;
+  const { method = 'GET', json, form, formData, auth = false, skipAuthRedirect = false } = options;
 
   const headers = {};
   let body;
@@ -42,6 +42,8 @@ export async function request(path, options = {}) {
   } else if (form !== undefined) {
     headers['Content-Type'] = 'application/x-www-form-urlencoded';
     body = new URLSearchParams(form).toString();
+  } else if (formData !== undefined) {
+    body = formData;
   }
 
   const token = getStoredToken();

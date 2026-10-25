@@ -8,6 +8,8 @@
   --color-primary: #4f46e5;
   --color-primary-hover: #4338ca;
   --color-primary-light: #eef2ff;
+  --color-footer: #172033;
+  --color-footer-text: #c4ccda;
   --color-accent: #0d9488;
   --color-accent-light: #ccfbf1;
   --color-danger: #dc2626;
@@ -36,7 +38,7 @@
   --space-xl: 2rem;
   --space-2xl: 3rem;
 
-  --header-height: 64px;
+  --header-height: 72px;
   --max-width: 1120px;
   --transition: 0.18s ease;
 }
